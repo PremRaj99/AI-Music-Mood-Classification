@@ -1,0 +1,182 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+// schema.prisma
+
+enum Role {
+  user
+  reseller
+  admin
+}
+
+enum WalletTransactionType {
+  deposit
+  purchase
+  refund
+  admin_adjustment
+}
+
+enum ProductType {
+  manual
+  api
+}
+
+enum OrderStatus {
+  pending
+  processing
+  completed
+  cancelled
+  failed
+  refunded
+}
+
+enum PaymentGateway {
+  BusanGateway
+  Wallet
+}
+
+enum PaymentStatus {
+  pending
+  success
+  failed
+  refunded
+}
+
+model User {
+  id        String    @id @default(auto()) @map("_id") @db.ObjectId
+  email     String    @unique
+  name      String
+  password  String
+  mobile    String
+  role      Role      @default(user)
+  refresh   String?
+  isBlocked Boolean   @default(false)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  lastLogin DateTime?
+  isDeleted Boolean   @default(false)
+
+  walletTransactions WalletTransaction[]
+  orders             Order[]
+  payments           Payment[]
+}
+
+model WalletTransaction {
+  id        String                @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String                @db.ObjectId
+  user      User                  @relation(fields: [userId], references: [id])
+  amount    Float
+  type      WalletTransactionType
+  createdAt DateTime              @default(now())
+  updatedAt DateTime              @updatedAt
+
+  @@index([userId])
+}
+
+model Product {
+  id           String      @id @default(auto()) @map("_id") @db.ObjectId
+  name         String
+  slug         String      @unique
+  image        String?
+  desc         String?
+  type         ProductType
+  category     String?
+  isAvailable  Boolean     @default(true)
+  isValidation Boolean     @default(false)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  isDeleted    Boolean     @default(false)
+  productInputId String @unique @db.ObjectId
+  productInput ProductInput @relation(fields: [productInputId], references: [id])
+
+  items Item[]
+
+}
+
+model ProductInput {
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+  params1 String
+  params2 String?
+  option String[]
+
+  product Product?
+}
+
+model Item {
+  id          String  @id @default(auto()) @map("_id") @db.ObjectId
+  image       String?
+  productId   String  @db.ObjectId
+  product     Product @relation(fields: [productId], references: [id])
+  name        String
+  serviceId   String?
+  costPrice   Float
+  price       Float
+  resPrice    Float
+  isAvailable Boolean @default(true)
+  isDeleted   Boolean @default(false)
+  Order       Order[]
+}
+
+model Order {
+  id           String      @id @default(auto()) @map("_id") @db.ObjectId
+  userId       String      @db.ObjectId
+  invoiceId    String
+  itemId       String      @db.ObjectId
+  playerId     String
+  serverId     String?
+  rechargeType ProductType
+  status       OrderStatus @default(pending)
+  amount       Float
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  rawResponse  String?
+
+  user     User      @relation(fields: [userId], references: [id])
+  item     Item      @relation(fields: [itemId], references: [id])
+  payments Payment[]
+
+  @@index([userId])
+  @@index([invoiceId])
+}
+
+model Payment {
+  id      String  @id @default(auto()) @map("_id") @db.ObjectId
+  userId  String  @db.ObjectId
+  orderId String? @db.ObjectId
+  user    User    @relation(fields: [userId], references: [id])
+  order   Order?  @relation(fields: [orderId], references: [id])
+
+  amount        Float
+  note          String
+  gateway       PaymentGateway
+  status        PaymentStatus  @default(pending)
+  transactionId String?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  rawResponse   String?
+
+  @@index([userId])
+}
+
+model File {
+  id       String @id @default(auto()) @map("_id") @db.ObjectId
+  imageUrl String
+}
+
+model Banner {
+  id       String @id @default(auto()) @map("_id") @db.ObjectId
+  indexed  Int    @unique
+  imageUrl String
+}
