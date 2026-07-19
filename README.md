@@ -67,16 +67,16 @@ mood-music-ai/
 │   └── docs/                    # Next.js Documentation App
 │
 ├── services/                    # Express Backend Microservices
-│   ├── admin/                   # Admin Operations & Management
-│   ├── auth/                    # Authentication & Authorization Service
-│   ├── banner/                  # Promotional Banners & Carousel API
-│   ├── fileUpload/              # Media & File Upload Handler
-│   ├── order/                   # Order Creation & Lifecycle Management
-│   ├── payment/                 # Payment Gateway Integration (BusanGateway & Wallet)
-│   ├── product/                 # Product Catalog & Game Top-Up Services
-│   ├── recharge/                # Digital Game Top-up & Api Processing Engine
-│   ├── user/                    # User Profile & Account Management
-│   └── wallet/                  # Digital Wallet & Transaction Ledger
+│   ├── admin/                   # Admin Operations & Management (Port: 3002)
+│   ├── auth/                    # Authentication & Authorization Service (Port: 3001)
+│   ├── banner/                  # Promotional Banners & Carousel API (Port: 3012)
+│   ├── fileUpload/              # Media & File Upload Handler (Port: 3011)
+│   ├── order/                   # Order Creation & Lifecycle Management (Port: 3003)
+│   ├── payment/                 # Payment Gateway Integration (Port: 3004)
+│   ├── product/                 # Product Catalog & Game Top-Up Services (Port: 3005)
+│   ├── recharge/                # Digital Game Top-up & Api Processing Engine (Port: 3006)
+│   ├── user/                    # User Profile & Account Management (Port: 3007)
+│   └── wallet/                  # Digital Wallet & Transaction Ledger (Port: 3008)
 │
 └── packages/                    # Shared Packages & Libraries
     ├── db/                      # Shared Prisma Schema & Database Client (MongoDB)
@@ -96,18 +96,18 @@ mood-music-ai/
 - **`apps/docs`**: Documentation platform built with Next.js for developer guides and API docs.
 
 ### **Microservices**
-| Service | Folder | Description |
-| :--- | :--- | :--- |
-| **Auth** | `services/auth` | User registration, login, JWT token issuance, and password security. |
-| **User** | `services/user` | User profiles, account status management, roles (user, reseller, admin). |
-| **Admin** | `services/admin` | Platform administration, monitoring, product and system controls. |
-| **Product** | `services/product` | Game top-up item list, dynamic pricing (user vs. reseller), product input parameters. |
-| **Order** | `services/order` | Game recharge order placement, invoice generation, status tracking. |
-| **Recharge** | `services/recharge` | Automated API and manual recharge execution pipelines. |
-| **Payment** | `services/payment` | Payment processing via gateways (BusanGateway, Wallet) and webhooks. |
-| **Wallet** | `services/wallet` | Digital wallet balance deposits, purchases, refunds, and admin adjustments. |
-| **Banner** | `services/banner` | Homepage banners and promotional content management. |
-| **FileUpload** | `services/fileUpload` | File uploads, image hosting, and storage integration. |
+| Service | Folder | Default Port | Description |
+| :--- | :--- | :--- | :--- |
+| **Auth** | `services/auth` | `3001` | User registration, login, JWT token issuance, and password security. |
+| **Admin** | `services/admin` | `3002` | Platform administration, monitoring, product and system controls. |
+| **Order** | `services/order` | `3003` | Game recharge order placement, invoice generation, status tracking. |
+| **Payment** | `services/payment` | `3004` | Payment processing via gateways (BusanGateway, Wallet) and webhooks. |
+| **Product** | `services/product` | `3005` | Game top-up item list, dynamic pricing (user vs. reseller), product input parameters. |
+| **Recharge** | `services/recharge` | `3006` | Automated API and manual recharge execution pipelines. |
+| **User** | `services/user` | `3007` | User profiles, account status management, roles (user, reseller, admin). |
+| **Wallet** | `services/wallet` | `3008` | Digital wallet balance deposits, purchases, refunds, and admin adjustments. |
+| **FileUpload** | `services/fileUpload` | `3011` | File uploads, image hosting, and storage integration. |
+| **Banner** | `services/banner` | `3012` | Homepage banners and promotional content management. |
 
 ### **Shared Packages**
 - **`@repo/db`**: Encapsulates Prisma Client and MongoDB connection.
@@ -143,8 +143,13 @@ The system uses **MongoDB** via **Prisma ORM** with the following key domain mod
 
 1. **Clone the repository:**
    ```bash
-   git clone https://github.com/your-username/mood-music-ai.git
-   cd mood-music-ai
+   # SSH
+   git clone git@github.com:PremRaj99/AI-Music-Mood-Classification.git
+   cd AI-Music-Mood-Classification
+
+   # HTTPS (Alternative)
+   git clone https://github.com/PremRaj99/AI-Music-Mood-Classification.git
+   cd AI-Music-Mood-Classification
    ```
 
 2. **Install dependencies:**
@@ -154,14 +159,46 @@ The system uses **MongoDB** via **Prisma ORM** with the following key domain mod
 
 ### Environment Variables
 
-Configure `.env` files in `packages/db` and the respective services as required:
+Set up environment variables for the database and individual microservices as required.
 
-#### `packages/db/.env`
+#### 1. Database Connection (`packages/db/.env`)
 ```env
-DATABASE_URL="mongodb+srv://<user>:<password>@cluster.mongodb.net/mood-music-db?retryWrites=true&w8=majority"
+DATABASE_URL="mongodb+srv://<username>:<password>@<cluster-url>/mood-music-db?retryWrites=true&w=majority"
 ```
 
-### Running the Application
+#### 2. Microservice Base Configuration (`services/<service-name>/.env`)
+Each service supports standard environment variables:
+```env
+PORT=3001                          # Service specific port
+NODE_ENV=development               # development | production
+CORS_ORIGIN=http://localhost:3000   # Allowed origins
+```
+
+#### 3. AWS S3 Storage Config (`services/banner/.env` & `services/fileUpload/.env`)
+```env
+AWS_ACCESS_KEY="your-aws-access-key"
+AWS_SECRET_ACCESS_KEY="your-aws-secret-key"
+AWS_BUCKET_NAME="busan-public"
+AWS_BUCKET_REGION="ap-south-1"
+```
+
+#### 4. External Payment & Top-Up API Gateways (`services/payment/.env` & `services/order/.env`)
+```env
+# Payment Gateway API (services/payment)
+BUSAN_API_URL="https://xtragateway.site"
+BUSAN_API_TOKEN="your-gateway-token"
+
+# Top-Up Fulfillment API (services/order)
+BUSAN_URL="https://1gamestopup.com/api/v1"
+BUSAN_API_KEY="your-busan-api-key"
+SMILE_UID="1699602"
+SMILE_EMAIL="bhusanoinam@gmail.com"
+SMILE_KEY="your-smile-key"
+```
+
+---
+
+## 🏃 Running the Application
 
 To start all applications and microservices in development mode concurrently with **Turborepo**:
 
@@ -177,6 +214,9 @@ npx turbo dev --filter=web
 
 # Run auth service only
 npx turbo dev --filter=auth
+
+# Run payment service only
+npx turbo dev --filter=payment
 ```
 
 ---
