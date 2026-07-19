@@ -1,6 +1,6 @@
-# 🎵 Mood Music AI Monorepo
+# 🎵 AI Music Mood Classification Monorepo
 
-> A high-performance, scalable Microservices Monorepo architecture for E-Commerce & Digital Game Recharge platforms. Powered by **Turborepo**, **Next.js 16**, **Node.js & Express**, **Prisma ORM**, and **MongoDB**.
+> A high-performance, scalable Microservices Monorepo architecture for **AI Music & Audio Mood Classification**. Powered by **Turborepo**, **Next.js 16**, **Node.js & Express**, **Prisma ORM**, and **MongoDB**.
 
 ---
 
@@ -26,14 +26,13 @@
 
 ## 🚀 Overview
 
-**Mood Music AI** is structured as an enterprise-grade monorepo containing a modern web application frontend, documentation app, decoupled Node.js microservices for backend logic, and shared internal TypeScript libraries/packages. 
+**AI Music Mood Classification** is structured as a clean, decoupled monorepo containing a modern web application frontend, documentation app, microservices for backend audio/music handling, and shared internal TypeScript libraries.
 
-The backend utilizes microservices architecture to handle distinct domains independently:
-- **Authentication & User Management**
-- **Catalog & Product Management** (Manual & API-based top-ups)
-- **Order Processing & Recharge Automations**
-- **Wallet & Payment Gateway Integration** (BusanGateway, Wallet balance)
-- **Banner & Media Upload Services**
+The backend features a minimal microservices design:
+- **Authentication Service (`services/auth`)**: User login, signup, security, and JWT sessions.
+- **User Service (`services/user`)**: Account details, roles, and user profile management.
+- **FileUpload Service (`services/fileUpload`)**: Audio track & image asset upload processing (S3).
+- **Product / Music Catalog Service (`services/product`)**: Audio tracks catalog, genres, and mood classification tags.
 
 ---
 
@@ -63,20 +62,14 @@ The backend utilizes microservices architecture to handle distinct domains indep
 ```
 mood-music-ai/
 ├── apps/                        # Frontend Web Applications
-│   ├── web/                     # Next.js 16 Main E-Commerce & Music App (Port: 3000)
+│   ├── web/                     # Next.js 16 Main AI Music App (Port: 3000)
 │   └── docs/                    # Next.js Documentation App
 │
 ├── services/                    # Express Backend Microservices
-│   ├── admin/                   # Admin Operations & Management (Port: 3002)
 │   ├── auth/                    # Authentication & Authorization Service (Port: 3001)
-│   ├── banner/                  # Promotional Banners & Carousel API (Port: 3012)
-│   ├── fileUpload/              # Media & File Upload Handler (Port: 3011)
-│   ├── order/                   # Order Creation & Lifecycle Management (Port: 3003)
-│   ├── payment/                 # Payment Gateway Integration (Port: 3004)
-│   ├── product/                 # Product Catalog & Game Top-Up Services (Port: 3005)
-│   ├── recharge/                # Digital Game Top-up & Api Processing Engine (Port: 3006)
+│   ├── product/                 # Music Track Catalog & Mood Tagging (Port: 3005)
 │   ├── user/                    # User Profile & Account Management (Port: 3007)
-│   └── wallet/                  # Digital Wallet & Transaction Ledger (Port: 3008)
+│   └── fileUpload/              # Audio & File Upload Handler (Port: 3011)
 │
 └── packages/                    # Shared Packages & Libraries
     ├── db/                      # Shared Prisma Schema & Database Client (MongoDB)
@@ -92,22 +85,16 @@ mood-music-ai/
 ## ⚡ Services & Applications Breakdown
 
 ### **Apps**
-- **`apps/web`**: Next.js client interface featuring product catalog, user wallet, payment processing, recharge order placement, and responsive UI.
+- **`apps/web`**: Next.js client interface featuring audio track browsing, mood classification player, and user profile dashboard.
 - **`apps/docs`**: Documentation platform built with Next.js for developer guides and API docs.
 
 ### **Microservices**
 | Service | Folder | Default Port | Description |
 | :--- | :--- | :--- | :--- |
 | **Auth** | `services/auth` | `3001` | User registration, login, JWT token issuance, and password security. |
-| **Admin** | `services/admin` | `3002` | Platform administration, monitoring, product and system controls. |
-| **Order** | `services/order` | `3003` | Game recharge order placement, invoice generation, status tracking. |
-| **Payment** | `services/payment` | `3004` | Payment processing via gateways (BusanGateway, Wallet) and webhooks. |
-| **Product** | `services/product` | `3005` | Game top-up item list, dynamic pricing (user vs. reseller), product input parameters. |
-| **Recharge** | `services/recharge` | `3006` | Automated API and manual recharge execution pipelines. |
-| **User** | `services/user` | `3007` | User profiles, account status management, roles (user, reseller, admin). |
-| **Wallet** | `services/wallet` | `3008` | Digital wallet balance deposits, purchases, refunds, and admin adjustments. |
-| **FileUpload** | `services/fileUpload` | `3011` | File uploads, image hosting, and storage integration. |
-| **Banner** | `services/banner` | `3012` | Homepage banners and promotional content management. |
+| **Product / Music** | `services/product` | `3005` | Music tracks catalog, genres, audio items, and mood classification tags. |
+| **User** | `services/user` | `3007` | User profiles, account status management, roles (user, admin). |
+| **FileUpload** | `services/fileUpload` | `3011` | Audio files upload, artwork hosting, and AWS S3 storage integration. |
 
 ### **Shared Packages**
 - **`@repo/db`**: Encapsulates Prisma Client and MongoDB connection.
@@ -119,15 +106,12 @@ mood-music-ai/
 
 ## 🗄 Database & Data Models
 
-The system uses **MongoDB** via **Prisma ORM** with the following key domain models:
+The system uses **MongoDB** via **Prisma ORM** with the following domain models:
 
-- `User`: Roles (`user`, `reseller`, `admin`), authentication credentials, account lock state.
-- `WalletTransaction`: Wallet movements (`deposit`, `purchase`, `refund`, `admin_adjustment`).
-- `Product` & `ProductInput`: Catalog items, top-up input parameters, availability toggles.
-- `Item`: Game recharge packages with customer and reseller pricing structures (`price`, `resPrice`, `costPrice`).
-- `Order`: Order invoices, recharge type (`manual`, `api`), status (`pending`, `processing`, `completed`, `cancelled`, `failed`, `refunded`).
-- `Payment`: Transaction status, payment gateway (`BusanGateway`, `Wallet`).
-- `Banner` & `File`: Image URLs and indexed banners.
+- `User`: Roles (`user`, `admin`), authentication credentials, and user tracks.
+- `Product`: Music catalog collections, audio categories, and metadata.
+- `Track`: Audio tracks with metadata (`title`, `artist`, `audioUrl`, `duration`), and mood tags (`happy`, `sad`, `energetic`, `calm`, `focused`, `relaxed`).
+- `File`: Uploaded audio tracks and image file references.
 
 ---
 
@@ -174,26 +158,12 @@ NODE_ENV=development               # development | production
 CORS_ORIGIN=http://localhost:3000   # Allowed origins
 ```
 
-#### 3. AWS S3 Storage Config (`services/banner/.env` & `services/fileUpload/.env`)
+#### 3. AWS S3 Storage Config (`services/fileUpload/.env`)
 ```env
 AWS_ACCESS_KEY="your-aws-access-key"
 AWS_SECRET_ACCESS_KEY="your-aws-secret-key"
-AWS_BUCKET_NAME="busan-public"
+AWS_BUCKET_NAME="mood-music-audio-bucket"
 AWS_BUCKET_REGION="ap-south-1"
-```
-
-#### 4. External Payment & Top-Up API Gateways (`services/payment/.env` & `services/order/.env`)
-```env
-# Payment Gateway API (services/payment)
-BUSAN_API_URL="https://xtragateway.site"
-BUSAN_API_TOKEN="your-gateway-token"
-
-# Top-Up Fulfillment API (services/order)
-BUSAN_URL="https://1gamestopup.com/api/v1"
-BUSAN_API_KEY="your-busan-api-key"
-SMILE_UID="1699602"
-SMILE_EMAIL="bhusanoinam@gmail.com"
-SMILE_KEY="your-smile-key"
 ```
 
 ---
@@ -215,8 +185,8 @@ npx turbo dev --filter=web
 # Run auth service only
 npx turbo dev --filter=auth
 
-# Run payment service only
-npx turbo dev --filter=payment
+# Run product/music service only
+npx turbo dev --filter=product
 ```
 
 ---
